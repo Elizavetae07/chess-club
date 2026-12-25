@@ -78,6 +78,7 @@
     background: repeating-linear-gradient(45deg, #f0f0f0, #f0f0f0 6px, #e8e8e8 6px, #e8e8e8 12px);
     color: #aaa; font-size: 11px;
   }
+  tr.hidden-row td.hide { background: #f0f0f0; color: #aaa; }
 
   .busy {
     background: #d6eaf8; color: #1b4f72;
@@ -117,6 +118,7 @@
   <input type="date" id="dateTo">
   <button onclick="shiftWeek(1)">→</button>
   <button onclick="loadAll()">Загрузить</button>
+  <button class="warn" onclick="toggleAllHidden()">Скрыть/показать всех</button>
   <span class="week-label" id="weekLabel"></span>
 </div>
 
@@ -156,6 +158,11 @@ const PARAS = ["8:30-9:50","10:05-11:25","11:55-13:15","13:30-14:50","15:05-16:2
 
 let students = [];
 let schedules = {};
+let hiddenStudents = new Set(JSON.parse(localStorage.getItem("hiddenStudents") || "[]"));
+
+function saveHidden() {
+  localStorage.setItem("hiddenStudents", JSON.stringify([...hiddenStudents]));
+}
 
 function parseDate(s) {
   const [y,m,d] = s.split("-").map(Number);
@@ -292,6 +299,23 @@ function moodFor(count) {
   return { emoji: "🎉", label: `каеф! (${count})`, cls: "count-great" };
 }
 
+function toggleHide(name) {
+  if (hiddenStudents.has(name)) hiddenStudents.delete(name);
+  else hiddenStudents.add(name);
+  saveHidden();
+  const from = parseDate(document.getElementById("dateFrom").value);
+  render(getWeekNumber(from));
+}
+
+function toggleAllHidden() {
+  const allHidden = students.every(s => hiddenStudents.has(s.name));
+  if (allHidden) hiddenStudents.clear();
+  else students.forEach(s => hiddenStudents.add(s.name));
+  saveHidden();
+  const from = parseDate(document.getElementById("dateFrom").value);
+  render(getWeekNumber(from));
+}
+
 function render(week) {
   const app = document.getElementById("app");
   app.innerHTML = "";
@@ -304,27 +328,34 @@ function render(week) {
     const dayDiv = document.createElement("div");
     dayDiv.className = "day";
     let html = `<h2>${day}</h2><table>`;
-    html += `<tr><th>Студент</th><th>Группа</th>`;
+    html += `<tr><th></th><th>Студент</th><th>Группа</th>`;
     for (const p of PARAS) html += `<th>${p}</th>`;
     html += `</tr>`;
 
     for (const st of sorted) {
-      html += `<tr>`;
+      const isHidden = hiddenStudents.has(st.name);
+      html += `<tr class="${isHidden ? "hidden-row" : ""}">`;
+      html += `<td class="hide" onclick="toggleHide('${st.name.replace(/'/g, "\\'")}')">${isHidden ? "🙈" : "👁"}</td>`;
       html += `<td class="name">${st.name}</td>`;
       html += `<td class="group">${st.group}</td>`;
-      for (const para of PARAS) {
-        const r = isFree(st, day, para, week);
-        if (r.type === "free") html += `<td class="free">окно</td>`;
-        else if (r.type === "info") html += `<td class="info-hour">инф.час</td>`;
-        else html += `<td class="busy">${r.subject || "занят"}</td>`;
+      if (isHidden) {
+        for (const para of PARAS) html += `<td class="collapsed-cell">⋯</td>`;
+      } else {
+        for (const para of PARAS) {
+          const r = isFree(st, day, para, week);
+          if (r.type === "free") html += `<td class="free">окно</td>`;
+          else if (r.type === "info") html += `<td class="info-hour">инф.час</td>`;
+          else html += `<td class="busy">${r.subject || "занят"}</td>`;
+        }
       }
       html += `</tr>`;
     }
 
-    html += `<tr class="total-row"><td colspan="2">Возможное количество</td>`;
+    html += `<tr class="total-row"><td colspan="3">Возможное количество</td>`;
     for (const para of PARAS) {
       let freeCount = 0;
       for (const st of sorted) {
+        if (hiddenStudents.has(st.name)) continue;
         if (isFree(st, day, para, week).free) freeCount++;
       }
       const m = moodFor(freeCount);
