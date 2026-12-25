@@ -107,9 +107,14 @@
     white-space: nowrap;
   }
 
-  .count-low   { background: #d6eaf8 !important; color: #1b4f72 !important; }
+  /* Апатия — серая */
+  .count-low   { background: #b0bec5 !important; color: #263238 !important; }
+  /* Промежуточный (на всякий случай) */
   .count-high  { background: #c3d9f0 !important; color: #1a3d6d !important; }
-  .count-great { background: #4a90d9 !important; color: #ffffff !important; }
+  /* Каеф — зелёная */
+  .count-great { background: #66bb6a !important; color: #ffffff !important; }
+
+  .smile { font-size: 16px; margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -125,7 +130,7 @@
   <input type="date" id="dateTo">
   <button onclick="shiftWeek(1)">→</button>
   <button onclick="loadAll()">Загрузить</button>
-  <button class="warn" onclick="toggleAllHidden()">Скрыть/показать всех</button>
+  <button class="warn" onclick="showAll()">Показать всех</button>
   <span class="week-label" id="weekLabel"></span>
 </div>
 
@@ -314,16 +319,14 @@ function toggleHide(name) {
   render(getWeekNumber(from));
 }
 
-function toggleAllHidden() {
-  const allHidden = students.every(s => hiddenStudents.has(s.name));
-  if (allHidden) hiddenStudents.clear();
-  else students.forEach(s => hiddenStudents.add(s.name));
+// Просто показать всех (сбросить все скрытия)
+function showAll() {
+  hiddenStudents.clear();
   saveHidden();
   const from = parseDate(document.getElementById("dateFrom").value);
   render(getWeekNumber(from));
 }
 
-// SVG-иконки глаза
 function eyeOpenSVG() {
   return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a90d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
