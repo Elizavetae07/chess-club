@@ -43,6 +43,10 @@
     margin: 0 0 10px; color: #1a3d6d;
     border-bottom: 2px solid #7fb3e0;
     padding-bottom: 5px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .day h2 .day-date {
+    font-size: 14px; font-weight: normal; color: #5a86b8;
   }
 
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
@@ -62,10 +66,12 @@
   td.group { background: #f1f6fc; color: #3d6a9e; font-size: 12px; }
 
   td.hide {
-    background: #e8f1fb; width: 30px; cursor: pointer;
-    font-size: 16px; user-select: none;
+    background: #e8f1fb; width: 34px; cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
   }
   td.hide:hover { background: #c3d9f0; }
+  td.hide svg { display: block; margin: 0 auto; }
 
   tr.hidden-row { background: #f0f0f0; }
   tr.hidden-row td.name {
@@ -78,7 +84,7 @@
     background: repeating-linear-gradient(45deg, #f0f0f0, #f0f0f0 6px, #e8e8e8 6px, #e8e8e8 12px);
     color: #aaa; font-size: 11px;
   }
-  tr.hidden-row td.hide { background: #f0f0f0; color: #aaa; }
+  tr.hidden-row td.hide { background: #f0f0f0; }
 
   .busy {
     background: #d6eaf8; color: #1b4f72;
@@ -96,13 +102,14 @@
     background: #7fb3e0; color: #ffffff; font-weight: bold;
     font-size: 13px;
   }
-  .total-count { font-size: 14px; padding: 4px 6px; }
+  .total-count {
+    font-size: 14px; padding: 4px 6px;
+    white-space: nowrap;
+  }
 
   .count-low   { background: #d6eaf8 !important; color: #1b4f72 !important; }
   .count-high  { background: #c3d9f0 !important; color: #1a3d6d !important; }
   .count-great { background: #4a90d9 !important; color: #ffffff !important; }
-
-  .smile { font-size: 16px; margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -295,8 +302,8 @@ function isFree(st, day, para, week) {
 }
 
 function moodFor(count) {
-  if (count < 3) return { emoji: "😢", label: `апатия (${count})`, cls: "count-low" };
-  return { emoji: "🎉", label: `каеф! (${count})`, cls: "count-great" };
+  if (count < 3) return { emoji: "😢", label: `апатия`, cls: "count-low", text: `апатия 😢 ${count}` };
+  return { emoji: "🎉", label: `каеф!`, cls: "count-great", text: `каеф! 🎉 ${count}` };
 }
 
 function toggleHide(name) {
@@ -316,6 +323,20 @@ function toggleAllHidden() {
   render(getWeekNumber(from));
 }
 
+// SVG-иконки глаза
+function eyeOpenSVG() {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a90d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+    <circle cx="12" cy="12" r="3" fill="#4a90d9"/>
+  </svg>`;
+}
+function eyeClosedSVG() {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9bb7d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+    <line x1="3" y1="3" x2="21" y2="21"/>
+  </svg>`;
+}
+
 function render(week) {
   const app = document.getElementById("app");
   app.innerHTML = "";
@@ -324,10 +345,15 @@ function render(week) {
     return (a.priority === "always" ? 0 : 1) - (b.priority === "always" ? 0 : 1);
   });
 
-  for (const day of WEEK_DAYS_ORDER) {
+  const fromDate = parseDate(document.getElementById("dateFrom").value);
+
+  WEEK_DAYS_ORDER.forEach((day, dayIndex) => {
+    const dayDate = new Date(fromDate);
+    dayDate.setUTCDate(dayDate.getUTCDate() + dayIndex);
+
     const dayDiv = document.createElement("div");
     dayDiv.className = "day";
-    let html = `<h2>${day}</h2><table>`;
+    let html = `<h2>${day} <span class="day-date">${formatDate(dayDate)}</span></h2><table>`;
     html += `<tr><th></th><th>Студент</th><th>Группа</th>`;
     for (const p of PARAS) html += `<th>${p}</th>`;
     html += `</tr>`;
@@ -335,7 +361,7 @@ function render(week) {
     for (const st of sorted) {
       const isHidden = hiddenStudents.has(st.name);
       html += `<tr class="${isHidden ? "hidden-row" : ""}">`;
-      html += `<td class="hide" onclick="toggleHide('${st.name.replace(/'/g, "\\'")}')">${isHidden ? "🙈" : "👁"}</td>`;
+      html += `<td class="hide" onclick="toggleHide('${st.name.replace(/'/g, "\\'")}')" title="${isHidden ? "Показать" : "Скрыть"}">${isHidden ? eyeClosedSVG() : eyeOpenSVG()}</td>`;
       html += `<td class="name">${st.name}</td>`;
       html += `<td class="group">${st.group}</td>`;
       if (isHidden) {
@@ -359,14 +385,14 @@ function render(week) {
         if (isFree(st, day, para, week).free) freeCount++;
       }
       const m = moodFor(freeCount);
-      html += `<td class="total-count ${m.cls}">${freeCount}<span class="smile">${m.emoji}</span><br><small>${m.label}</small></td>`;
+      html += `<td class="total-count ${m.cls}">${m.text}</td>`;
     }
     html += `</tr>`;
 
     html += `</table>`;
     dayDiv.innerHTML = html;
     app.appendChild(dayDiv);
-  }
+  });
 }
 
 showRandomPhrase();
