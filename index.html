@@ -5,71 +5,68 @@
 <title>♕ Шахматный клуб</title>
   <link rel="icon" type="image/png" href="/favicon.png">
 <style>
-  body { font-family: system-ui, sans-serif; padding: 20px; background: #f0f7f0; margin: 0; }
-  h1 { color: #1e5631; font-size: 28px; }
+  body { font-family: system-ui, sans-serif; padding: 20px; background: #eef4fb; margin: 0; }
+  h1 { color: #1a3d6d; font-size: 28px; }
 
   .motivation {
-    text-align: center; color: #4a7c59; font-style: italic;
+    text-align: center; color: #3d6a9e; font-style: italic;
     font-size: 15px; margin: 10px 0 20px; padding: 8px;
-    background: #e3f2e6; border-radius: 8px;
+    background: #e1edf9; border-radius: 8px;
   }
 
   .controls {
     background: white; padding: 15px; border-radius: 10px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 20px;
     display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    border: 1px solid #c8e6c9;
+    border: 1px solid #c3d9f0;
   }
 
   input[type="date"], button {
     padding: 8px 12px; font-size: 14px; border-radius: 6px;
-    border: 1px solid #a5d6a7;
+    border: 1px solid #a3c4e8;
   }
   button {
-    background: #4caf50; color: white; border: none; cursor: pointer;
+    background: #4a90d9; color: white; border: none; cursor: pointer;
   }
-  button:hover { background: #388e3c; }
+  button:hover { background: #357abd; }
   button.warn { background: #78909c; }
   button.warn:hover { background: #546e7a; }
 
-  .week-label { font-weight: bold; color: #1e5631; }
+  .week-label { font-weight: bold; color: #1a3d6d; }
 
   .day {
     background: white; border-radius: 10px; padding: 15px; margin: 15px 0;
     box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-    border: 1px solid #c8e6c9;
+    border: 1px solid #c3d9f0;
   }
   .day h2 {
-    margin: 0 0 10px; color: #1e5631;
-    border-bottom: 2px solid #81c784;
+    margin: 0 0 10px; color: #1a3d6d;
+    border-bottom: 2px solid #7fb3e0;
     padding-bottom: 5px;
   }
 
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { border: 1px solid #a5d6a7; padding: 5px 6px; text-align: center; }
+  th, td { border: 1px solid #a3c4e8; padding: 5px 6px; text-align: center; }
 
-  /* Шапки таблиц */
   th {
-    background: #81c784; color: #ffffff;
+    background: #7fb3e0; color: #ffffff;
     font-weight: 600; font-size: 12px;
   }
 
-  /* Имена студентов — по центру, ярче, крупнее */
   td.name {
     text-align: center; font-weight: 600;
-    background: #e8f5e9; color: #2e7d32;
+    background: #e8f1fb; color: #2a5d9e;
     font-size: 13.5px;
     min-width: 130px;
   }
-  td.group { background: #f1f8f2; color: #4a7c59; font-size: 12px; }
+  td.group { background: #f1f6fc; color: #3d6a9e; font-size: 12px; }
 
   td.hide {
-    background: #e8f5e9; width: 30px; cursor: pointer;
+    background: #e8f1fb; width: 30px; cursor: pointer;
     font-size: 16px; user-select: none;
   }
-  td.hide:hover { background: #c8e6c9; }
+  td.hide:hover { background: #c3d9f0; }
 
-  /* Скрытые */
   tr.hidden-row { background: #f0f0f0; }
   tr.hidden-row td.name {
     color: #999; font-style: italic; font-weight: normal;
@@ -82,32 +79,27 @@
     color: #aaa; font-size: 11px;
   }
 
-  /* Пары — светло-голубые, чуть крупнее */
   .busy {
     background: #d6eaf8; color: #1b4f72;
     font-size: 12px;
   }
 
-  /* Окна — белые */
-  .free { background: #ffffff; color: #4a7c59; font-weight: bold; font-size: 13px; }
+  .free { background: #ffffff; color: #3d6a9e; font-weight: bold; font-size: 13px; }
 
-  /* Инф.час */
   .info-hour {
     background: #fff8d6; color: #b8860b;
     font-weight: bold; font-size: 12px;
   }
 
-  /* Итоговая строка — тёмно-зелёная как шапка */
   .total-row td {
-    background: #81c784; color: #ffffff; font-weight: bold;
+    background: #7fb3e0; color: #ffffff; font-weight: bold;
     font-size: 13px;
   }
   .total-count { font-size: 14px; padding: 4px 6px; }
 
-  /* Подсветка количества */
   .count-low   { background: #d6eaf8 !important; color: #1b4f72 !important; }
-  .count-high  { background: #c8e6c9 !important; color: #1e5631 !important; }
-  .count-great { background: #66bb6a !important; color: #ffffff !important; }
+  .count-high  { background: #c3d9f0 !important; color: #1a3d6d !important; }
+  .count-great { background: #4a90d9 !important; color: #ffffff !important; }
 
   .smile { font-size: 16px; margin-left: 4px; }
 </style>
@@ -230,7 +222,6 @@ async function loadAll() {
   render(week);
 }
 
-// ====== ЛОГИКА ======
 function isLangRow(item) {
   const s = (item.subject || "").toLowerCase();
   return s.includes("иностранн") || s.includes("язык с нуля") || s.includes("ин.яз") || s.includes("ин. яз");
@@ -256,11 +247,9 @@ function isFree(st, day, para, week) {
 
   if (relevant.length === 0) return { free: true, type: "free" };
 
-  // Инф.час
   const onlyInfo = relevant.every(it => it.subject.toLowerCase().includes("информационный час"));
   if (onlyInfo) return { free: true, type: "info" };
 
-  // Физра
   const fiz = relevant.find(isFizRow);
   const onlyFiz = fiz && relevant.length === 1;
   if (onlyFiz) {
@@ -268,7 +257,6 @@ function isFree(st, day, para, week) {
     return { free: false, type: "busy", subject: "Физра" };
   }
 
-  // Ин.яз
   const langRows = relevant.filter(isLangRow);
   if (langRows.length > 0) {
     if (!st.lang) return { free: false, type: "busy", subject: langRows[0].subject };
@@ -277,40 +265,31 @@ function isFree(st, day, para, week) {
     return { free: true, type: "free" };
   }
 
-  // Лекция (пара без подгруппы) — все заняты
-  // Проверяем: есть ли ХОТЯ БЫ одна строка без подгруппы
   const lecture = relevant.find(it => !it.sub || !/\d/.test(it.sub));
   const subRows = relevant.filter(it => it.sub && /\d/.test(it.sub));
 
-  // Если есть лекция (без подгруппы) — все заняты на ней
   if (lecture) {
     return { free: false, type: "busy", subject: lecture.subject };
   }
 
-  // Тут только пары с подгруппами (лабы)
   if (subRows.length === 0) {
-    // Странная ситуация — считаем занятым
     return { free: false, type: "busy", subject: relevant[0].subject };
   }
 
-  // Если у студента нет sub_lab — считаем свободным (ты не указала)
   if (st.sub_lab === null || st.sub_lab === undefined) {
     return { free: true, type: "free" };
   }
 
-  // Ищем среди ВСЕХ подгруппных строк ту, где совпадает номер
   const myLab = subRows.find(it => getSubNumber(it) === String(st.sub_lab));
   if (myLab) {
     return { free: false, type: "busy", subject: myLab.subject };
   }
-  // Ни одна не совпала — свободен
   return { free: true, type: "free" };
 }
 
 function moodFor(count) {
-  if (count <= 2) return { emoji: "😢", label: `апатия (${count})`, cls: "count-low" };
-  if (count <= 4) return { emoji: "😊", label: `норм (${count})`, cls: "count-high" };
-  return { emoji: "🤩", label: `каеф! (${count})`, cls: "count-great" };
+  if (count < 3) return { emoji: "😢", label: `апатия (${count})`, cls: "count-low" };
+  return { emoji: "🎉", label: `каеф! (${count})`, cls: "count-great" };
 }
 
 function render(week) {
